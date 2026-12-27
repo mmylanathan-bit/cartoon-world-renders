@@ -153,19 +153,21 @@ const Post: React.FC<{k: number; focus: number; cInf: number; tod: ReturnType<ty
     </EffectComposer>), [fx]);
 };
 
-// ---------- captions (matched to Ricks Clips: 1-3 words, lowercase, white heavy + black outline, ~74px@1080 ascender 54px, centre 70 % height, hard swap) ----------
+// ---------- captions (V2: 1-2 bold UPPERCASE words, thick black outline, subtle pop-in scale, raised ~35% from bottom clear of WELCOME mat) ----------
 const Caption: React.FC<{f: number; width: number; height: number}> = ({f, width, height}) => {
   const t = f / 30; let ci = -1;
   for (let i = 0; i < CAPS.length; i++) if (WORDS[CAPS[i][0]][1] <= t) ci = i;
   if (ci < 0) return null;
-  const [a, b] = CAPS[ci], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
+  const [a, b] = CAPS[ci], start = WORDS[a][1], end = WORDS[b][2] + 0.6, next = CAPS[ci + 1] ? WORDS[CAPS[ci + 1][0]][1] : 1e9;
   if (t > Math.min(end, next)) return null;
-  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toLowerCase();
+  const txt = WORDS.slice(a, b + 1).map((w) => w[0]).join(' ').replace(/["\u201d\u201c]/g, '').toUpperCase();
   const k = width / 1080;
+  const age = Math.max(0, Math.min(1, (t - start) / 0.12));
+  const popScale = 0.86 + 0.14 * (1 - Math.pow(1 - age, 3));
   return (
-    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.703, transform: 'translateY(-50%)', textAlign: 'center',
-      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 74 * k, lineHeight: 1.1, color: '#fff', letterSpacing: 0.5 * k,
-      WebkitTextStroke: `${11 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${4 * k}px 0 rgba(0,0,0,.5)`, padding: `0 ${50 * k}px`}}>{txt}</div>
+    <div style={{position: 'absolute', left: 0, right: 0, top: height * 0.65, transform: `translateY(-50%) scale(${popScale.toFixed(3)})`, textAlign: 'center',
+      fontFamily: '"Archivo Black", Impact, sans-serif', fontSize: 80 * k, lineHeight: 1.05, color: '#fff', letterSpacing: 1.2 * k,
+      WebkitTextStroke: `${14 * k}px #000`, paintOrder: 'stroke fill', textShadow: `0 ${6 * k}px 0 rgba(0,0,0,.6)`, padding: `0 ${44 * k}px`}}>{txt}</div>
   );
 };
 
