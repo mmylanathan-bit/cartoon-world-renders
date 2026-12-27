@@ -162,7 +162,7 @@ export function solveFit(pts: THREE.Vector3[], anchor: THREE.Vector3, B: Basis, 
 }
 
 // ---------------- setups ----------------
-export const CREEP = 2.5, ARC_DRIFT = 5;
+export const CREEP = 3.0, ARC_DRIFT = 7.5, CRANE_DRIFT = 2.0;
 const WH = 3 / 30;
 const whipAmt = (rt: number) => { for (const w of WHIPS) { const d = rt - w.t;
   if (d >= -WH && d < 0) { const u = (d + WH + 1 / 30) / WH; return {ang: w.s * 0.6 * u * u, blur: 10 * u * u}; }
@@ -171,7 +171,7 @@ export const inWhip = (rt: number) => WHIPS.some((w) => rt >= w.t - WH - 1e-6 &&
 export const flashAt = (rt: number) => { for (const x of FLASHES) { const d = Math.floor((rt - x.t) * 30 + 1e-6); if (d >= 0 && d < 4) return x.a * [1, 0.55, 0.25, 0.08][d]; } return 0; };
 
 // ---------------- evaluation ----------------
-const DOF: Record<Size, number> = {ECU: 30, CU: 28, MCU: 22, MS: 17, FS: 12, WS: 7, EWS: 3};
+const DOF: Record<Size, number> = {ECU: 36, CU: 32, MCU: 26, MS: 22, FS: 17, WS: 11, EWS: 5};
 const easeF = (k: Setup['ease'] | 'ref', u: number) => { u = cl(u); if (k === 'ref') u = Math.pow(u, 0.8); return k === 'lin' ? u : k === 'out' ? 1 - (1 - u) * (1 - u) : k === 'in' ? u * u : u * u * (3 - 2 * u); };   // 'ref': velocity peak at ~42 % of the move (reference median 40 %)
 export type Cam = {p: THREE.Vector3; l: THREE.Vector3; fov: number; roll: number; yaw: number; pitch: number; blur: number; key: string; focus: number; cInf: number; setup: Setup; shot: string; anchor: THREE.Vector3};
 // ---- take timeline ----
@@ -211,7 +211,7 @@ function smoothed(s: Setup, rt: number, shot: string, cam: THREE.Vector3): Sampl
 const countNon = (q: Sample, s: Setup) => (s.sub.some((x) => x.includes(':')) ? 1 : 0);
 function frameAt(s: Setup, rt: number, u: number, lt: number, shot: string) {
   const e = easeF(s.ease, u);
-  const az = s.az + (s.arc ?? (s.pan ? 0 : ARC_DRIFT * (Math.round(s.at * 7) % 2 ? 1 : -1))) * e, el = s.el + (s.crane ?? 0) * e, fov = s.fov + ((s.fov1 ?? s.fov) - s.fov) * e;
+  const az = s.az + (s.arc ?? (s.pan ? 0 : ARC_DRIFT * (Math.round(s.at * 7) % 2 ? 1 : -1))) * e, el = s.el + (s.crane ?? (s.pan ? 0 : CRANE_DRIFT * (Math.round(s.at * 5) % 2 ? 1 : -1))) * e, fov = s.fov + ((s.fov1 ?? s.fov) - s.fov) * e;
   const st = s.settle ?? [0.06, 0.45], ks = 1 - st[0] * (1 - easeF('out', lt / Math.max(0.01, st[1])));
   const k = (1 + Math.min(0.2, ((s.push ?? 1.05) - 1) * (s.sub[0].startsWith('arms:') ? 1 : CREEP)) * e) * ks;   // gesture framings keep their padding
   const B = basis(az, el);
@@ -277,9 +277,11 @@ export function camAt(rt: number): Cam {
   p.multiplyScalar(1 / ws); fwd.normalize(); anchor.multiplyScalar(1 / ws);
   const F = {fov: fovS / ws, anchor};
   const l = p.clone().addScaledVector(fwd, 10);
-  const roll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
-  // micro drift (reference: no handheld jitter), kicks on hits only
-  let yaw = 0.0009 * Math.sin(rt * 2 * Math.PI / 5.3), pitch = 0.0007 * Math.sin(rt * 2 * Math.PI / 6.1 + 1), fz = 1;
+  const baseRoll = ((s.roll ?? 0) + ((s.roll1 ?? s.roll ?? 0) - (s.roll ?? 0)) * easeF(s.ease, moving ? 0 : 1)) * D2R;
+  // organic handheld micro-drift (smooth low-amplitude sway, never jittery) + kicks on hits
+  const roll = baseRoll + 0.0022 * Math.sin(rt * 2 * Math.PI / 7.1 + 0.4) + 0.0011 * Math.sin(rt * 2 * Math.PI / 3.9 + 1.8);
+  let yaw = 0.0032 * Math.sin(rt * 2 * Math.PI / 4.7) + 0.0014 * Math.sin(rt * 2 * Math.PI / 2.3 + 0.9);
+  let pitch = 0.0024 * Math.sin(rt * 2 * Math.PI / 5.3 + 1.1) + 0.0011 * Math.sin(rt * 2 * Math.PI / 2.8 + 2.2), fz = 1;
   const Tt = Math.tan(F.fov * D2R / 2);
   for (const q of KICKS) { const d = (rt - q.t) * 30; if (d < 0 || d > 9) continue; const dec = Math.exp(-d / 2.6);
     pitch += Math.sin(d * 2.3) * q.a * (8 / 960) * Tt * dec; yaw += Math.sin(d * 1.9 + 1) * q.a * (4 / 960) * Tt * dec; fz *= 1 - q.z * dec; }
