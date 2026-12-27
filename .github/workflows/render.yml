@@ -1,4 +1,4 @@
-name: Render 02_shopping_cart
+name: Render 03_fake_sun
 
 on:
   workflow_dispatch:
@@ -39,13 +39,13 @@ jobs:
       - name: Render chunk ${{ matrix.chunk }}
         working-directory: studio
         run: |
-          TOTAL=1463
+          TOTAL=1542
           CHUNKS=10
           C=${{ matrix.chunk }}
           START=$(( C * TOTAL / CHUNKS ))
           END=$(( (C + 1) * TOTAL / CHUNKS - 1 ))
           echo "Rendering chunk ${C}: frames ${START}-${END}"
-          VIDEO=02_shopping_cart npx remotion render src/index.ts Video ../chunk_${C}.mp4 \
+          VIDEO=03_fake_sun npx remotion render src/index.ts Video ../chunk_${C}.mp4 \
             --frames=${START}-${END} \
             --scale=0.5 \
             --gl=swangle \
@@ -87,18 +87,18 @@ jobs:
             echo "file 'chunks/chunk_${i}.mp4'" >> list.txt
           done
           cat list.txt
-          ffmpeg -y -f concat -safe 0 -i list.txt -i 02_shopping_cart/mix.wav \
+          ffmpeg -y -f concat -safe 0 -i list.txt -i 03_fake_sun/mix.wav \
             -map 0:v -map 1:a \
             -vf "scale=1080:1920:flags=lanczos,unsharp=5:5:0.6:3:3:0.0" \
             -af "loudnorm=I=-14:TP=-1.5:LRA=11" \
             -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p \
             -c:a aac -b:a 320k -shortest \
-            02_shopping_cart_1080p.mp4
-          ls -lh 02_shopping_cart_1080p.mp4
+            03_fake_sun_1080p.mp4
+          ls -lh 03_fake_sun_1080p.mp4
 
       - name: Upload final 1080p MP4
         uses: actions/upload-artifact@v4
         with:
-          name: 02_shopping_cart_1080p
-          path: 02_shopping_cart_1080p.mp4
+          name: 03_fake_sun_1080p
+          path: 03_fake_sun_1080p.mp4
           if-no-files-found: error
