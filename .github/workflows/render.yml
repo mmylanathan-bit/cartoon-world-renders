@@ -45,7 +45,7 @@ jobs:
       - name: Render chunk ${{ matrix.chunk }}
         working-directory: studio
         run: |
-          TOTAL=1210
+          TOTAL=1207
           CHUNKS=10
           C=${{ matrix.chunk }}
           START=$(( C * TOTAL / CHUNKS ))

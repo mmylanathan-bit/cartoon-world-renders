@@ -134,7 +134,7 @@ function makeHighlandGroundTex() {
       g.moveTo(x, y); g.lineTo(x + 7, y - 7);
       g.stroke();
     }
-  }, 4, 4);
+  }, 3, 18);
 }
 
 function makeCheckTex() {
@@ -489,6 +489,38 @@ function makeZeroOddsCharTex(opts: {
   });
 }
 
+function makeParkGrassTex() {
+  return ctex(512, 512, (g, w, h) => {
+    g.fillStyle = '#6da847';
+    g.fillRect(0, 0, w, h);
+    // Warm sunlit patches
+    for (let i = 0; i < 38; i++) {
+      g.fillStyle = i % 2 === 0 ? '#7ab850' : '#5e963c';
+      g.beginPath();
+      g.ellipse((i * 83) % w, (i * 119) % h, 36 + (i % 26), 20 + (i % 14), (i % 5) * 0.35, 0, Math.PI * 2);
+      g.fill();
+    }
+    // Painted grass blade tufts
+    for (let i = 0; i < 120; i++) {
+      const x = (i * 67 + 13) % w, y = (i * 101 + 29) % h;
+      g.strokeStyle = i % 2 === 0 ? '#4d7f30' : '#8fd05b';
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(x, y); g.lineTo(x - 5, y - 12);
+      g.moveTo(x, y); g.lineTo(x + 1, y - 15);
+      g.moveTo(x, y); g.lineTo(x + 7, y - 11);
+      g.stroke();
+    }
+    // Tiny sunlit clover/pebble accents
+    for (let i = 0; i < 24; i++) {
+      g.fillStyle = i % 3 === 0 ? '#fff5c8' : '#e6d8a8';
+      g.beginPath();
+      g.arc((i * 137 + 23) % w, (i * 89 + 41) % h, 3.5, 0, Math.PI * 2);
+      g.fill();
+    }
+  }, 4, 16);
+}
+
 export const useSetData = () =>
   useMemo(() => {
     const rockDarkTex = makeRockTex('#3a3e48', '#4d5360', '#24272f');
@@ -496,6 +528,7 @@ export const useSetData = () =>
     const rockFarTex = makeRockTex('#5f6778', '#747d91', '#454c5a');
     const whitewashTex = makeWhitewashTex();
     const groundTex = makeHighlandGroundTex();
+    const grassTex = makeParkGrassTex();
     const check = makeCheckTex();
     const thermo = makeThermoTex();
     const easel = makeEaselTex();
@@ -518,6 +551,12 @@ export const useSetData = () =>
       whitewash: lookToon(whitewashTex ? {map: whitewashTex} : {color: '#f2f5fa'}),
       whitePaint: lookToon({color: '#f7f9fc'}),
       ground: lookToon(groundTex ? {map: groundTex} : {color: '#9e8466'}),
+      parkGrass: lookToon(grassTex ? {map: grassTex} : {color: '#6da847'}),
+      contactShadow: new THREE.MeshBasicMaterial({color: '#233b18', transparent: true, opacity: 0.36}),
+      carpetRed: lookToon({color: '#b02828'}),
+      carpetGold: lookToon({color: '#e8b838'}),
+      stageStone: lookToon({color: '#c2bab0'}),
+      stageStoneDark: lookToon({color: '#8f877c'}),
       grassTuft: lookToon({color: '#887e42'}),
       adobe: lookToon({color: '#d9c4a3'}),
       roof: lookToon({color: '#b55635'}),
@@ -662,7 +701,7 @@ export const SetBefore: React.FC<P> = ({d, f, st}) => {
         <mesh material={d.sky} position={[0, 11, -18]}><planeGeometry args={[52, 32]} /></mesh>
         <Cloud d={d} p={[-5.2, 7.6, -13]} s={1.15} />
         <Cloud d={d} p={[4.8, 8.2, -14]} s={1.3} />
-        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]} receiveShadow><planeGeometry args={[32, 30]} /></mesh>
+        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 52]} receiveShadow><planeGeometry args={[24, 140]} /></mesh>
 
         {/* Multi-layered jagged Andean range */}
         <RockyPeak d={d} p={[-4.8, 0, -9.8]} s={1.25} mat={d.rockFar} rotY={0.35} />
@@ -696,7 +735,7 @@ export const SetBefore: React.FC<P> = ({d, f, st}) => {
         <mesh material={d.sky} position={[0, 12, -20]}><planeGeometry args={[56, 34]} /></mesh>
         <Cloud d={d} p={[-6.5, 9.2, -15]} s={1.25} />
         <Cloud d={d} p={[6.2, 8.8, -16]} s={1.1} />
-        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 1]} receiveShadow><planeGeometry args={[36, 34]} /></mesh>
+        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 52]} receiveShadow><planeGeometry args={[24, 140]} /></mesh>
         <mesh material={d.sunGlow} position={[3.8, 9.8, -14.5]}><circleGeometry args={[1.65, 28]} /></mesh>
         <RockyPeak d={d} p={[-5.6, 0, -11.5]} s={1.35} mat={d.rockFar} rotY={0.25} />
         <RockyPeak d={d} p={[5.8, 0, -11.2]} s={1.28} mat={d.rockFar} rotY={-0.3} />
@@ -747,13 +786,19 @@ export const SetBefore: React.FC<P> = ({d, f, st}) => {
         <mesh material={d.sci2Mat} position={[1.32, 1.06, -0.68]}><planeGeometry args={[1.38, 2.08]} /></mesh>
       </group>
 
-      {/* ===== SET 4: ANALOGY — AUTHENTIC ZEROOODDS BLACK-SHIRT VS WHITE-SHIRT (x = 48) ===== */}
+      {/* ===== SET 4: ANALOGY — SUNLIT PARK GRASS, CONTACT SHADOWS, BLACK-SHIRT VS WHITE-SHIRT (x = 48) ===== */}
       <group position={[48, 0, 0]}>
         <mesh material={d.sky} position={[0, 10, -14]}><planeGeometry args={[52, 32]} /></mesh>
         <Cloud d={d} p={[-4.5, 6.2, -10]} s={1.0} />
         <Cloud d={d} p={[4.8, 5.8, -11]} s={1.1} />
-        {/* Extended ground plane far past camera bottom — ZERO blue void cut-off and ZERO bleed into Set 5b! */}
-        <mesh material={d.stageFloor} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 14]} receiveShadow><planeGeometry args={[24, 60]} /></mesh>
+        {/* Warm sunlit park grass extending far past camera bottom — ZERO white void & ZERO bleed! */}
+        <mesh material={d.parkGrass} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 36]} receiveShadow><planeGeometry args={[24, 100]} /></mesh>
+        {/* Subtle grass tufts framing the analogy characters */}
+        <GrassTuft d={d} p={[-2.15, 0, 0.95]} s={1.05} />
+        <GrassTuft d={d} p={[2.25, 0, 1.05]} s={1.1} />
+        {/* Clear dark contact shadows directly under both characters' feet */}
+        <mesh material={d.contactShadow} rotation={[-Math.PI / 2, 0, 0]} position={[-1.12, 0.02, 0.45]} scale={[1.35, 0.55, 1]}><circleGeometry args={[0.45, 20]} /></mesh>
+        <mesh material={d.contactShadow} rotation={[-Math.PI / 2, 0, 0]} position={[1.12, 0.02, 0.45]} scale={[1.35, 0.55, 1]}><circleGeometry args={[0.45, 20]} /></mesh>
         {/* Bright golden sun overhead */}
         <mesh material={d.sunGlow} position={[0, 4.95, -4.5]}><circleGeometry args={[1.15, 28]} /></mesh>
         {/* Left: authentic ZeroOdds Black-Shirt character w/ pained face, heat squiggles & single forehead sweat drop */}
@@ -765,13 +810,21 @@ export const SetBefore: React.FC<P> = ({d, f, st}) => {
         <BounceArrow d={d} p={[0.38, 2.05, 0.45]} r={[0, 0, 0.52]} />
       </group>
 
-      {/* ===== SET 5a: WORLD BANK $200,000 GRANT CHECK PODIUM (x = -48) ===== */}
+      {/* ===== SET 5a: WORLD BANK $200,000 GRANT CHECK PODIUM + RED CARPET & STONE STAGE (x = -48) ===== */}
       <group position={[-48, 0, 0]}>
         <mesh material={d.sky} position={[0, 10, -14]}><planeGeometry args={[48, 30]} /></mesh>
         <Cloud d={d} p={[-4.2, 6.8, -11]} s={1.0} />
-        <mesh material={d.roomFloor} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 4]} receiveShadow><planeGeometry args={[28, 24]} /></mesh>
-        <mesh material={d.greenAccent} position={[0, 0.48, -0.55]} castShadow><boxGeometry args={[1.6, 0.96, 0.9]} /></mesh>
-        <mesh material={d.checkMat} position={[0, 1.75, -0.15]} castShadow><boxGeometry args={[2.9, 1.45, 0.09]} /></mesh>
+        {/* Deep stone floor extending far past camera bottom */}
+        <mesh material={d.stageStone} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 36]} receiveShadow><planeGeometry args={[24, 100]} /></mesh>
+        {/* Stone stage trim border */}
+        <mesh material={d.stageStoneDark} position={[0, 0.04, 0.15]} receiveShadow><boxGeometry args={[6.2, 0.08, 3.2]} /></mesh>
+        {/* Plush red carpet runner w/ gold edge trim */}
+        <mesh material={d.carpetGold} position={[0, 0.085, 0.45]} receiveShadow><boxGeometry args={[5.4, 0.02, 2.55]} /></mesh>
+        <mesh material={d.carpetRed} position={[0, 0.098, 0.45]} receiveShadow><boxGeometry args={[5.1, 0.02, 2.28]} /></mesh>
+        {/* Small podium & crisp readable $200,000 grant check */}
+        <mesh material={d.greenAccent} position={[0, 0.54, -0.52]} castShadow><boxGeometry args={[1.65, 0.92, 0.85]} /></mesh>
+        <mesh material={d.woodLight} position={[0, 1.02, -0.52]}><boxGeometry args={[1.82, 0.08, 0.98]} /></mesh>
+        <mesh material={d.checkMat} position={[0, 1.82, -0.15]} castShadow><boxGeometry args={[2.9, 1.45, 0.09]} /></mesh>
       </group>
 
       {/* ===== SET 5b: STAGGERED CREW ACTUALLY PAINTING LAYERED ANDEAN MOUNTAIN (x = 72) ===== */}
@@ -779,7 +832,7 @@ export const SetBefore: React.FC<P> = ({d, f, st}) => {
         <mesh material={d.sky} position={[0, 11, -18]}><planeGeometry args={[52, 32]} /></mesh>
         <Cloud d={d} p={[-5.4, 7.8, -13]} s={1.2} />
         <Cloud d={d} p={[5.0, 8.2, -14]} s={1.1} />
-        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 2]} receiveShadow><planeGeometry args={[36, 32]} /></mesh>
+        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 52]} receiveShadow><planeGeometry args={[24, 140]} /></mesh>
 
         {/* Multi-layered jagged Andean range */}
         <RockyPeak d={d} p={[-5.0, 0, -10.2]} s={1.3} mat={d.rockFar} rotY={0.22} />
@@ -815,7 +868,7 @@ export const SetBefore: React.FC<P> = ({d, f, st}) => {
         <mesh material={d.sky} position={[0, 11, -18]}><planeGeometry args={[52, 32]} /></mesh>
         <Cloud d={d} p={[-4.8, 7.8, -13]} s={1.2} />
         <Cloud d={d} p={[4.9, 8.1, -14]} s={1.15} />
-        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 2]} receiveShadow><planeGeometry args={[36, 32]} /></mesh>
+        <mesh material={d.ground} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 52]} receiveShadow><planeGeometry args={[24, 140]} /></mesh>
 
         {/* Left half: bare dark jagged Andean peaks */}
         <RockyPeak d={d} p={[-4.2, 0, -8.5]} s={1.15} mat={d.rockFar} rotY={0.3} />
