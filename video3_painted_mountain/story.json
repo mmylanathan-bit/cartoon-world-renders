@@ -1,0 +1,30 @@
+{
+  "id": "video3_painted_mountain",
+  "title": "The Guy Who Painted a Mountain White",
+  "voice": {
+    "provider": "fish_audio",
+    "model": "s1",
+    "reference_id": "2d3034bc66024ce3aaf6aac610aa3f7f",
+    "speed": 1.35,
+    "pause": 0.05,
+    "tail": 0.5
+  },
+  "lines": [
+    "This guy painted a mountain white.",
+    "And the World Bank paid him two hundred thousand dollars to do it.",
+    "High in Peru's Andes, an entire glacier had melted away.",
+    "Only bare black rock remained, baking in the sun.",
+    "So inventor Eduardo Gold pitched a crazy plan.",
+    "Grab paintbrushes and whitewash the whole peak.",
+    "Scientists laughed. Rain would wash it off in days.",
+    "You can't paint a glacier back to life.",
+    "You see, wear a black shirt in the sun and you roast.",
+    "Wear white, and the heat bounces right back.",
+    "Eduardo bet a white mountain would do the exact same thing.",
+    "The World Bank agreed and awarded him two hundred thousand dollars.",
+    "He hired four locals, mixed lime, water, and egg whites, and climbed up.",
+    "Together they painted three football fields of black rock bright white.",
+    "It didn't regrow the whole glacier.",
+    "But the painted rock dropped thirty degrees cooler than the black stone right beside it."
+  ]
+}
